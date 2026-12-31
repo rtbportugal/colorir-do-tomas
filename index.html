@@ -1,0 +1,948 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Colorir">
+<meta name="description" content="Escolhe um desenho, escolhe uma cor e toca nas partes para pintar. São 18 desenhos com muitos retoques: peixe, borboleta, casa, carro, flor, barco, gato, foguete, dinossauro, comboio, avião, castelo, cão, elefante, bolo, robô, árvore e tartaruga.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23ec4899'/%3E%3Ctext x='50' y='70' font-size='54' text-anchor='middle'%3E%F0%9F%8E%A8%3C/text%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23ec4899'/%3E%3Ctext x='90' y='124' font-size='98' text-anchor='middle'%3E%F0%9F%8E%A8%3C/text%3E%3C/svg%3E">
+<title>Desenhos para Colorir</title>
+<style>
+  :root{
+    --bg:#fff4e0; --card:#ffffff; --ink:#33224d; --muted:#6f6390;
+    --pink:#ec4899; --orange:#f97316; --purple:#8b5cf6; --blue:#3b82f6; --teal:#14b8a6;
+    --shadow:0 10px 28px rgba(90,40,140,.16);
+    color-scheme:light dark;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{ --bg:#1d1430; --card:#2b1f47; --ink:#f7f2ff; --muted:#c9bce8; --shadow:0 10px 28px rgba(0,0,0,.5); }
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  body{
+    margin:0; color:var(--ink); line-height:1.45;
+    font-family:ui-rounded,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:
+      radial-gradient(circle at 10% 3%, rgba(236,72,153,.22), transparent 34%),
+      radial-gradient(circle at 90% 8%, rgba(249,115,22,.24), transparent 36%),
+      radial-gradient(circle at 50% 60%, rgba(20,184,166,.16), transparent 44%),
+      var(--bg);
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  .wrap{max-width:860px;margin:0 auto;padding:18px 16px 44px}
+  header{
+    text-align:center;color:#fff;border-radius:28px;padding:30px 18px 24px;box-shadow:var(--shadow);
+    background:linear-gradient(120deg,#ef4444,#f97316 22%,#eab308 42%,#22c55e 62%,#3b82f6 82%,#8b5cf6);
+  }
+  header .big{font-size:3.4rem;line-height:1}
+  h1{margin:8px 0 6px;font-size:clamp(2.1rem,8.5vw,3.6rem);line-height:1.08;text-shadow:0 2px 10px rgba(0,0,0,.25)}
+  header p{margin:0;font-size:1.12rem;font-weight:700;text-shadow:0 1px 6px rgba(0,0,0,.3)}
+  section.card{
+    background:var(--card);border-radius:24px;box-shadow:var(--shadow);
+    padding:20px 18px;margin-top:20px;
+  }
+  h2{margin:0 0 4px;font-size:1.45rem}
+  .hint{margin:0 0 14px;color:var(--muted);font-weight:600}
+  /* Escolher desenho */
+  .drawings{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+  @media (max-width:520px){
+    .wrap{padding-left:12px;padding-right:12px}
+    section.card{padding-left:14px;padding-right:14px}
+    .drawings{gap:8px}
+    .draw-btn{font-size:.88rem}
+  }
+  .draw-btn{
+    border:3px solid transparent;background:var(--bg);color:var(--ink);cursor:pointer;
+    border-radius:18px;padding:12px 4px 10px;font:inherit;font-weight:800;font-size:.95rem;
+    display:flex;flex-direction:column;align-items:center;gap:4px;min-height:84px;justify-content:center;
+  }
+  .draw-btn .e{font-size:2rem;line-height:1}
+  .draw-btn.active{border-color:var(--pink);background:rgba(236,72,153,.12)}
+  .draw-btn:active{transform:scale(.96)}
+  /* Paleta */
+  .palette-sticky{
+    position:sticky;top:8px;z-index:20;background:var(--card);
+    border-radius:18px;padding:12px;box-shadow:var(--shadow);
+  }
+  .palette{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:9px}
+  @media (max-width:520px){ .palette{gap:6px} }
+  .swatch{
+    width:100%;min-width:0;aspect-ratio:1/1;border-radius:50%;cursor:pointer;padding:0;
+    border:3px solid rgba(0,0,0,.18);position:relative;
+  }
+  .swatch:active{transform:scale(.92)}
+  .swatch.active{border-color:var(--ink);box-shadow:0 0 0 2px var(--card),0 0 0 5px var(--ink)}
+  .swatch.eraser{background:#fff;font-size:1.25rem;display:flex;align-items:center;justify-content:center}
+  .chosen{display:flex;align-items:center;gap:10px;margin-top:14px;font-weight:800;font-size:1.05rem}
+  .chosen .dot{width:30px;height:30px;border-radius:50%;border:3px solid rgba(0,0,0,.2);flex:none}
+  /* Desenho */
+  .paper{background:#fff;border-radius:20px;padding:8px;border:3px dashed rgba(139,92,246,.45)}
+  .paper svg{display:block;width:100%;height:auto;touch-action:manipulation}
+  .zone{fill:#ffffff;stroke:#33334d;stroke-width:4;stroke-linejoin:round;stroke-linecap:round;cursor:pointer;transition:fill .18s ease}
+  .detail{pointer-events:none;stroke:#33334d;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+  .detail-fill{pointer-events:none;fill:#33334d}
+  .progress-row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:14px;font-weight:800}
+  .bar{height:16px;border-radius:99px;background:rgba(139,92,246,.18);overflow:hidden;margin-top:6px}
+  .bar > div{height:100%;width:0%;border-radius:99px;transition:width .3s ease;
+    background:linear-gradient(90deg,#ef4444,#f97316,#eab308,#22c55e,#3b82f6,#8b5cf6)}
+  .message{min-height:1.6em;text-align:center;font-size:1.2rem;font-weight:900;margin:12px 0 0}
+  /* Botões de ação */
+  .actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px}
+  .action{
+    border:0;cursor:pointer;color:#fff;font:inherit;font-weight:900;font-size:1.08rem;
+    border-radius:18px;padding:16px 10px;min-height:60px;box-shadow:var(--shadow);
+  }
+  .action:active{transform:scale(.97)}
+  .action.random{background:linear-gradient(120deg,#8b5cf6,#ec4899)}
+  .action.undo{background:linear-gradient(120deg,#3b82f6,#14b8a6)}
+  .action.clear{background:linear-gradient(120deg,#f97316,#ef4444)}
+  .action.save{background:linear-gradient(120deg,#22c55e,#14b8a6)}
+  /* Como se joga / ecrã principal */
+  ol.steps{margin:8px 0 0;padding-left:1.4em;font-size:1.05rem}
+  ol.steps li{margin:10px 0}
+  .tip{background:rgba(234,179,8,.16);border-radius:16px;padding:12px 14px;font-weight:700;margin-top:14px}
+  footer{text-align:center;color:var(--muted);font-weight:700;margin-top:26px}
+  .burst{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
+  .burst span{position:absolute;font-size:2rem;animation:fall 1.6s ease-in forwards}
+  @keyframes fall{to{transform:translateY(105vh) rotate(320deg);opacity:.9}}
+  @media (prefers-reduced-motion:reduce){ .burst{display:none} *{transition:none!important} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="big" aria-hidden="true">🎨</div>
+    <h1>Desenhos para Colorir</h1>
+    <p>Escolhe um desenho, escolhe uma cor e toca para pintar! São 18 desenhos com muitos retoques!</p>
+  </header>
+
+  <section class="card" aria-labelledby="h-desenho">
+    <h2 id="h-desenho">1. Escolhe o desenho 🖼️</h2>
+    <p class="hint">São 18 desenhos! Toca num desenho para o pintares. Cada um tem muitos retoques pequeninos para pintares também.</p>
+    <div class="drawings" id="drawings"></div>
+  </section>
+
+  <section class="card" aria-labelledby="h-cor">
+    <h2 id="h-cor">2. Escolhe a cor 🌈</h2>
+    <p class="hint">A borracha 🧽 volta a pôr a parte em branco. As cores ficam no topo do ecrã enquanto pintas.</p>
+    <div class="palette-sticky">
+      <div class="palette" id="palette"></div>
+      <div class="chosen"><span class="dot" id="chosenDot"></span><span id="chosenName"></span></div>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="h-pintar">
+    <h2 id="h-pintar">3. Toca no desenho para pintar 👆</h2>
+    <p class="hint" id="drawingName"></p>
+    <div class="paper" id="paper"></div>
+    <div class="progress-row"><span id="progressText"></span><span id="progressPct"></span></div>
+    <div class="bar" aria-hidden="true"><div id="progressBar"></div></div>
+    <p class="message" id="message" role="status"></p>
+    <div class="actions">
+      <button class="action random" id="btnRandom" type="button">🎲 Pintar ao acaso</button>
+      <button class="action undo" id="btnUndo" type="button">↩️ Desfazer</button>
+      <button class="action clear" id="btnClear" type="button">🧹 Limpar tudo</button>
+      <button class="action save" id="btnSave" type="button">💾 Guardar imagem</button>
+    </div>
+    <div class="tip">💡 Dica: também podes pintar o fundo do desenho. Toca na parte de trás, à volta da figura!</div>
+  </section>
+
+  <section class="card" aria-labelledby="h-como">
+    <h2 id="h-como">Como se joga 🎮</h2>
+    <ol class="steps">
+      <li>Escolhe um dos 18 desenhos: peixe, borboleta, casa, carro, flor, barco, gato, foguete, dinossauro, comboio, avião, castelo, cão, elefante, bolo de aniversário, robô, árvore ou tartaruga.</li>
+      <li>Não te esqueças dos retoques: olhos, estrelas, nuvens, janelas, rodas, escamas e pétalas também se pintam!</li>
+      <li>Escolhe uma cor na paleta de cores.</li>
+      <li>Toca numa parte do desenho e ela fica pintada dessa cor.</li>
+      <li>Se te enganares, toca outra vez com outra cor, usa a borracha 🧽 ou o botão «Desfazer».</li>
+      <li>Quando estiver pronto, toca em «Guardar imagem» para ficares com o desenho. 🎉</li>
+    </ol>
+  </section>
+
+  <section class="card" aria-labelledby="h-ecra">
+    <h2 id="h-ecra">Pôr no ecrã principal 📱</h2>
+    <p class="hint">Assim abres como uma aplicação, com o seu próprio ícone.</p>
+    <ol class="steps">
+      <li>Abre este site no <strong>Safari</strong> do iPhone.</li>
+      <li>Toca no botão <strong>Partilhar</strong> (o quadrado com uma seta para cima ⬆️).</li>
+      <li>Desce e toca em <strong>«Adicionar ao ecrã principal»</strong>.</li>
+      <li>Toca em <strong>«Adicionar»</strong>. Pronto! 🎉</li>
+    </ol>
+    <div class="tip">No Android: abre no Chrome, toca nos três pontinhos ⋮ e escolhe «Adicionar ao ecrã principal».</div>
+  </section>
+
+  <footer>Desenhos para Colorir 🎨 Diverte-te a pintar!</footer>
+</div>
+
+<script>
+"use strict";
+
+/* ---------- Desenhos (SVG com zonas para pintar) ---------- */
+var DRAWINGS = [
+{
+  id:"peixe", name:"Peixe", emoji:"🐠",
+  svg:
+  '<rect class="zone" x="6" y="6" width="388" height="288" rx="18"/>' +
+  '<circle class="zone" cx="62" cy="58" r="17"/><circle class="zone" cx="102" cy="38" r="12"/><circle class="zone" cx="338" cy="52" r="14"/>' +
+  '<ellipse class="zone" cx="200" cy="272" rx="190" ry="30"/>' +
+  '<path class="zone" d="M52 292 Q40 240 58 214 Q70 244 66 292 Z"/>' +
+  '<path class="zone" d="M348 292 Q336 236 356 208 Q368 242 362 292 Z"/>' +
+  '<polygon class="zone" points="292,160 362,102 362,218"/>' +
+  '<ellipse class="zone" cx="198" cy="160" rx="112" ry="72"/>' +
+  '<path class="zone" d="M168 92 Q146 160 168 228 L196 228 Q174 160 196 92 Z"/>' +
+  '<path class="zone" d="M228 94 Q208 160 228 226 L252 220 Q234 160 252 100 Z"/>' +
+  '<path class="zone" d="M196 196 Q226 176 246 202 Q222 226 196 196 Z"/>' +
+  '<path class="zone" d="M170 96 Q200 62 238 84 Q206 104 170 96 Z"/>' +
+  '<circle class="zone" cx="132" cy="142" r="17"/>' +
+  '<circle class="detail-fill" cx="136" cy="146" r="8"/>' +
+  '<path class="detail" d="M96 176 Q112 188 128 178" fill="none"/>' +
+  '<circle class="zone" cx="86" cy="262" r="13"/><circle class="zone" cx="322" cy="264" r="11"/>' +
+  '<circle class="zone" cx="150" cy="196" r="13"/><circle class="zone" cx="262" cy="138" r="12"/><circle class="zone" cx="282" cy="184" r="10"/>' +
+  '<path class="detail" d="M206 122 Q222 140 206 158 M206 162 Q222 180 206 198 M238 118 Q252 136 238 154" fill="none"/>' +
+  '<polygon class="zone" points="196,246 203,262 220,262 207,272 211,288 196,278 181,288 185,272 172,262 189,262"/>' +
+  '<circle class="zone" cx="130" cy="276" r="10"/><circle class="zone" cx="272" cy="278" r="9"/>' +
+  '<circle class="zone" cx="356" cy="120" r="10"/><circle class="zone" cx="40" cy="130" r="9"/><circle class="zone" cx="366" cy="176" r="8"/>' +
+  '<path class="detail" d="M112 160 Q104 146 112 132" fill="none"/>'
+},
+{
+  id:"borboleta", name:"Borboleta", emoji:"🦋",
+  svg:
+  '<rect class="zone" x="6" y="6" width="388" height="288" rx="18"/>' +
+  '<circle class="zone" cx="52" cy="50" r="28"/>' +
+  '<ellipse class="zone" cx="322" cy="48" rx="46" ry="22"/><ellipse class="zone" cx="352" cy="62" rx="34" ry="18"/>' +
+  '<path class="zone" d="M6 294 L6 258 Q100 238 200 256 Q300 238 394 258 L394 294 Z"/>' +
+  '<ellipse class="zone" cx="118" cy="118" rx="82" ry="52" transform="rotate(-24 118 118)"/>' +
+  '<ellipse class="zone" cx="282" cy="118" rx="82" ry="52" transform="rotate(24 282 118)"/>' +
+  '<ellipse class="zone" cx="126" cy="206" rx="66" ry="44" transform="rotate(22 126 206)"/>' +
+  '<ellipse class="zone" cx="274" cy="206" rx="66" ry="44" transform="rotate(-22 274 206)"/>' +
+  '<circle class="zone" cx="104" cy="108" r="20"/><circle class="zone" cx="296" cy="108" r="20"/>' +
+  '<circle class="zone" cx="128" cy="204" r="15"/><circle class="zone" cx="272" cy="204" r="15"/>' +
+  '<ellipse class="zone" cx="200" cy="168" rx="24" ry="72"/>' +
+  '<circle class="zone" cx="200" cy="82" r="27"/>' +
+  '<path class="detail" d="M188 60 Q168 30 146 30 M212 60 Q232 30 254 30" fill="none"/>' +
+  '<circle class="detail-fill" cx="146" cy="30" r="7"/><circle class="detail-fill" cx="254" cy="30" r="7"/>' +
+  '<circle class="detail-fill" cx="190" cy="80" r="5"/><circle class="detail-fill" cx="210" cy="80" r="5"/>' +
+  '<path class="detail" d="M188 94 Q200 104 212 94" fill="none"/>' +
+  '<circle class="zone" cx="56" cy="262" r="14"/><circle class="zone" cx="344" cy="262" r="14"/><circle class="zone" cx="200" cy="276" r="12"/>' +
+  '<circle class="zone" cx="70" cy="142" r="13"/><circle class="zone" cx="330" cy="142" r="13"/>' +
+  '<circle class="zone" cx="158" cy="96" r="11"/><circle class="zone" cx="242" cy="96" r="11"/>' +
+  '<circle class="zone" cx="96" cy="222" r="10"/><circle class="zone" cx="304" cy="222" r="10"/>' +
+  '<ellipse class="zone" cx="200" cy="140" rx="13" ry="16"/><ellipse class="zone" cx="200" cy="190" rx="13" ry="16"/><ellipse class="zone" cx="200" cy="228" rx="11" ry="13"/>' +
+  '<path class="detail" d="M52 262 L52 288 M344 262 L344 288 M200 276 L200 292" fill="none"/>' +
+  '<circle class="detail-fill" cx="52" cy="50" r="5"/><path class="detail" d="M40 62 Q52 72 64 62" fill="none"/>' +
+  '<polygon class="zone" points="356,150 361,163 375,163 364,171 368,185 356,177 344,185 348,171 337,163 351,163"/>'
+},
+{
+  id:"casa", name:"Casa", emoji:"🏠",
+  svg:
+  '<rect class="zone" x="6" y="6" width="388" height="288" rx="18"/>' +
+  '<circle class="zone" cx="56" cy="52" r="29"/>' +
+  '<ellipse class="zone" cx="318" cy="50" rx="48" ry="22"/><ellipse class="zone" cx="350" cy="64" rx="34" ry="17"/>' +
+  '<path class="zone" d="M6 294 L6 248 Q200 228 394 248 L394 294 Z"/>' +
+  '<rect class="zone" x="262" y="66" width="30" height="52"/>' +
+  '<rect class="zone" x="118" y="150" width="164" height="112"/>' +
+  '<polygon class="zone" points="96,154 200,72 304,154"/>' +
+  '<rect class="zone" x="178" y="196" width="46" height="66" rx="20"/>' +
+  '<circle class="zone" cx="140" cy="186" r="19"/><circle class="zone" cx="260" cy="186" r="19"/>' +
+  '<path class="detail" d="M121 186 L159 186 M140 167 L140 205 M241 186 L279 186 M260 167 L260 205" fill="none"/>' +
+  '<circle class="detail-fill" cx="214" cy="230" r="5"/>' +
+  '<polygon class="zone" points="182,294 192,262 210,262 222,294"/>' +
+  '<rect class="zone" x="52" y="196" width="16" height="56"/>' +
+  '<circle class="zone" cx="60" cy="168" r="36"/><circle class="zone" cx="38" cy="188" r="22"/><circle class="zone" cx="84" cy="188" r="22"/>' +
+  '<circle class="zone" cx="322" cy="262" r="13"/><circle class="zone" cx="356" cy="272" r="11"/><circle class="zone" cx="96" cy="276" r="11"/>' +
+  '<rect class="zone" x="108" y="168" width="14" height="38" rx="5"/><rect class="zone" x="158" y="168" width="14" height="38" rx="5"/>' +
+  '<rect class="zone" x="228" y="168" width="14" height="38" rx="5"/><rect class="zone" x="278" y="168" width="14" height="38" rx="5"/>' +
+  '<circle class="zone" cx="200" cy="122" r="17"/><path class="detail" d="M183 122 L217 122 M200 105 L200 139" fill="none"/>' +
+  '<path class="zone" d="M170 262 L230 262 L238 276 L162 276 Z"/>' +
+  '<ellipse class="zone" cx="202" cy="286" rx="20" ry="7"/><ellipse class="zone" cx="146" cy="262" rx="24" ry="13"/><ellipse class="zone" cx="262" cy="262" rx="24" ry="13"/>' +
+  '<circle class="zone" cx="50" cy="160" r="8"/><circle class="zone" cx="72" cy="176" r="8"/><circle class="zone" cx="58" cy="190" r="7"/>' +
+  '<circle class="zone" cx="276" cy="52" r="12"/><circle class="zone" cx="292" cy="38" r="9"/>' +
+  '<path class="detail" d="M118 238 L282 238" fill="none"/>'
+},
+{
+  id:"carro", name:"Carro", emoji:"🚗",
+  svg:
+  '<rect class="zone" x="6" y="6" width="388" height="288" rx="18"/>' +
+  '<circle class="zone" cx="54" cy="50" r="28"/>' +
+  '<ellipse class="zone" cx="308" cy="46" rx="50" ry="22"/><ellipse class="zone" cx="342" cy="60" rx="34" ry="17"/>' +
+  '<rect class="zone" x="6" y="238" width="388" height="56"/>' +
+  '<path class="detail" d="M20 266 L70 266 M120 266 L170 266 M220 266 L270 266 M320 266 L370 266" fill="none" stroke="#ffffff"/>' +
+  '<path class="zone" d="M96 172 Q112 112 168 104 L248 104 Q300 112 318 172 Z"/>' +
+  '<path class="zone" d="M122 164 Q132 122 168 118 L196 118 L196 164 Z"/>' +
+  '<path class="zone" d="M208 118 L244 118 Q282 122 294 164 L208 164 Z"/>' +
+  '<path class="zone" d="M36 216 Q30 178 74 170 L330 170 Q368 176 366 210 Q364 232 340 232 L62 232 Q40 232 36 216 Z"/>' +
+  '<circle class="zone" cx="52" cy="196" r="13"/><circle class="zone" cx="350" cy="196" r="13"/>' +
+  '<rect class="zone" x="28" y="214" width="44" height="18" rx="9"/><rect class="zone" x="330" y="214" width="44" height="18" rx="9"/>' +
+  '<circle class="zone" cx="112" cy="232" r="34"/><circle class="zone" cx="292" cy="232" r="34"/>' +
+  '<circle class="zone" cx="112" cy="232" r="16"/><circle class="zone" cx="292" cy="232" r="16"/>' +
+  '<path class="detail" d="M196 176 L196 224 M214 190 L238 190" fill="none"/>' +
+  '<path class="zone" d="M44 206 L360 206 L360 220 L44 220 Z"/>' +
+  '<rect class="zone" x="204" y="176" width="52" height="48" rx="10"/>' +
+  '<rect class="zone" x="216" y="186" width="26" height="8" rx="4"/>' +
+  '<circle class="zone" cx="112" cy="232" r="7"/><circle class="zone" cx="292" cy="232" r="7"/>' +
+  '<path class="detail" d="M112 200 L112 216 M96 232 L104 232 M120 232 L128 232 M292 200 L292 216 M276 232 L284 232 M300 232 L308 232" fill="none"/>' +
+  '<polygon class="zone" points="150,182 156,194 169,194 159,202 162,215 150,207 138,215 141,202 131,194 144,194"/>' +
+  '<rect class="zone" x="318" y="120" width="34" height="12" rx="6"/><rect class="zone" x="330" y="132" width="10" height="40"/>' +
+  '<circle class="zone" cx="76" cy="96" r="11"/><circle class="zone" cx="46" cy="116" r="8"/>'
+},
+{
+  id:"flor", name:"Flor", emoji:"🌻",
+  svg:
+  '<rect class="zone" x="6" y="6" width="388" height="288" rx="18"/>' +
+  '<circle class="zone" cx="52" cy="50" r="28"/>' +
+  '<ellipse class="zone" cx="316" cy="48" rx="48" ry="22"/><ellipse class="zone" cx="348" cy="62" rx="33" ry="17"/>' +
+  '<path class="zone" d="M6 294 L6 256 Q200 236 394 256 L394 294 Z"/>' +
+  '<path class="zone" d="M192 294 L192 178 L208 178 L208 294 Z"/>' +
+  '<ellipse class="zone" cx="156" cy="230" rx="42" ry="19" transform="rotate(-28 156 230)"/>' +
+  '<ellipse class="zone" cx="246" cy="212" rx="42" ry="19" transform="rotate(28 246 212)"/>' +
+  '<ellipse class="zone" cx="200" cy="56" rx="25" ry="38"/>' +
+  '<ellipse class="zone" cx="200" cy="184" rx="25" ry="38"/>' +
+  '<ellipse class="zone" cx="136" cy="120" rx="38" ry="25"/>' +
+  '<ellipse class="zone" cx="264" cy="120" rx="38" ry="25"/>' +
+  '<ellipse class="zone" cx="155" cy="75" rx="25" ry="38" transform="rotate(-45 155 75)"/>' +
+  '<ellipse class="zone" cx="245" cy="75" rx="25" ry="38" transform="rotate(45 245 75)"/>' +
+  '<ellipse class="zone" cx="155" cy="165" rx="25" ry="38" transform="rotate(45 155 165)"/>' +
+  '<ellipse class="zone" cx="245" cy="165" rx="25" ry="38" transform="rotate(-45 245 165)"/>' +
+  '<circle class="zone" cx="200" cy="120" r="40"/>' +
+  '<circle class="detail-fill" cx="186" cy="114" r="5"/><circle class="detail-fill" cx="214" cy="114" r="5"/>' +
+  '<path class="detail" d="M184 130 Q200 144 216 130" fill="none"/>' +
+  '<circle class="zone" cx="62" cy="268" r="14"/><circle class="zone" cx="338" cy="268" r="14"/><circle class="zone" cx="104" cy="282" r="11"/><circle class="zone" cx="300" cy="282" r="11"/>' +
+  '<ellipse class="zone" cx="316" cy="158" rx="26" ry="20"/><ellipse class="zone" cx="306" cy="132" rx="20" ry="13" transform="rotate(-24 306 132)"/>' +
+  '<path class="detail" d="M306 140 L306 176 M322 140 L322 176" fill="none"/>' +
+  '<circle class="detail-fill" cx="334" cy="152" r="4"/><path class="detail" d="M330 166 Q338 172 344 164" fill="none"/>' +
+  '<path class="detail" d="M262 132 Q282 118 296 130" fill="none"/>' +
+  '<circle class="zone" cx="200" cy="120" r="27"/>' +
+  '<circle class="detail-fill" cx="189" cy="115" r="5"/><circle class="detail-fill" cx="211" cy="115" r="5"/>' +
+  '<path class="detail" d="M186 129 Q200 142 214 129" fill="none"/>' +
+  '<circle class="zone" cx="172" cy="130" r="8"/><circle class="zone" cx="228" cy="130" r="8"/>' +
+  '<path class="detail" d="M36 288 Q42 268 50 288 M70 290 Q76 272 84 290 M316 290 Q322 272 330 290 M350 288 Q356 268 364 288" fill="none"/>' +
+  '<path class="detail" d="M62 268 L62 288 M338 268 L338 288" fill="none"/>' +
+  '<polygon class="zone" points="84,150 89,163 103,163 92,171 96,185 84,177 72,185 76,171 65,163 79,163"/>'
+},
+{
+  id:"barco", name:"Barco", emoji:"⛵",
+  svg:
+  '<rect class="zone" x="6" y="6" width="388" height="288" rx="18"/>' +
+  '<circle class="zone" cx="54" cy="52" r="29"/>' +
+  '<ellipse class="zone" cx="86" cy="110" rx="42" ry="19"/><ellipse class="zone" cx="330" cy="66" rx="44" ry="20"/>' +
+  '<path class="zone" d="M6 294 L6 226 Q56 208 106 226 Q156 244 206 226 Q256 208 306 226 Q356 244 394 228 L394 294 Z"/>' +
+  '<path class="detail" d="M40 262 Q62 250 84 262 M160 272 Q182 260 204 272 M286 262 Q308 250 330 262" fill="none"/>' +
+  '<rect class="zone" x="194" y="44" width="12" height="176"/>' +
+  '<polygon class="zone" points="206,44 244,58 206,74"/>' +
+  '<path class="zone" d="M188 66 L188 196 L104 196 Q140 130 188 66 Z"/>' +
+  '<path class="zone" d="M212 84 L212 196 L292 196 Q258 138 212 84 Z"/>' +
+  '<path class="zone" d="M76 214 L324 214 L292 258 L110 258 Z"/>' +
+  '<rect class="zone" x="76" y="200" width="248" height="16" rx="8"/>' +
+  '<circle class="zone" cx="146" cy="236" r="12"/><circle class="zone" cx="200" cy="236" r="12"/><circle class="zone" cx="254" cy="236" r="12"/>' +
+  '<path class="detail" d="M300 118 Q312 106 324 118 Q336 106 348 118" fill="none"/>' +
+  '<path class="zone" d="M188 112 L188 140 L142 140 Q162 124 188 112 Z"/>' +
+  '<path class="zone" d="M212 126 L212 152 L256 152 Q236 138 212 126 Z"/>' +
+  '<polygon class="zone" points="150,158 155,170 168,170 158,178 161,191 150,183 139,191 142,178 132,170 145,170"/>' +
+  '<circle class="zone" cx="146" cy="236" r="5"/><circle class="zone" cx="200" cy="236" r="5"/><circle class="zone" cx="254" cy="236" r="5"/>' +
+  '<ellipse class="zone" cx="86" cy="268" rx="26" ry="14"/><polygon class="zone" points="108,268 130,254 130,282"/>' +
+  '<circle class="detail-fill" cx="74" cy="264" r="4"/>' +
+  '<ellipse class="zone" cx="322" cy="276" rx="22" ry="12"/><polygon class="zone" points="302,276 282,264 282,288"/>' +
+  '<circle class="detail-fill" cx="332" cy="272" r="4"/>' +
+  '<circle class="zone" cx="52" cy="170" r="9"/><circle class="zone" cx="356" cy="186" r="9"/>' +
+  '<path class="detail" d="M84 200 L116 214 M316 200 L284 214" fill="none"/>'
+},
+{
+  id:"gato", name:"Gato", emoji:"🐱",
+  svg:
+  '<rect class="zone" x="6" y="6" width="388" height="288" rx="18"/>' +
+  '<circle class="zone" cx="54" cy="52" r="27"/>' +
+  '<ellipse class="zone" cx="200" cy="272" rx="150" ry="24"/>' +
+  '<path class="zone" d="M282 238 Q348 226 340 162 Q336 128 306 122 Q330 160 316 198 Q304 224 276 220 Z"/>' +
+  '<ellipse class="zone" cx="200" cy="222" rx="88" ry="58"/>' +
+  '<polygon class="zone" points="138,96 128,38 184,66"/>' +
+  '<polygon class="zone" points="262,96 272,38 216,66"/>' +
+  '<polygon class="zone" points="146,84 142,56 170,70"/>' +
+  '<polygon class="zone" points="254,84 258,56 230,70"/>' +
+  '<circle class="zone" cx="200" cy="126" r="72"/>' +
+  '<path class="zone" d="M176 62 Q180 82 176 96 L192 96 Q190 78 192 60 Z"/>' +
+  '<path class="zone" d="M208 60 Q210 78 208 96 L224 96 Q220 82 224 62 Z"/>' +
+  '<ellipse class="zone" cx="200" cy="156" rx="36" ry="26"/>' +
+  '<circle class="zone" cx="168" cy="118" r="15"/><circle class="zone" cx="232" cy="118" r="15"/>' +
+  '<circle class="detail-fill" cx="168" cy="120" r="7"/><circle class="detail-fill" cx="232" cy="120" r="7"/>' +
+  '<polygon class="zone" points="188,144 212,144 200,158"/>' +
+  '<path class="detail" d="M200 158 Q200 170 186 170 M200 158 Q200 170 214 170" fill="none"/>' +
+  '<path class="detail" d="M118 146 L84 138 M120 162 L88 166 M282 146 L316 138 M280 162 L312 166" fill="none"/>' +
+  '<path class="zone" d="M156 192 Q200 212 244 192 L244 208 Q200 228 156 208 Z"/>' +
+  '<circle class="zone" cx="200" cy="216" r="13"/>' +
+  '<ellipse class="zone" cx="150" cy="272" rx="34" ry="17"/><ellipse class="zone" cx="250" cy="272" rx="34" ry="17"/>' +
+  '<circle class="zone" cx="74" cy="250" r="26"/>' +
+  '<path class="detail" d="M54 236 Q74 250 94 236 M52 254 Q74 266 96 254" fill="none"/>' +
+  '<path class="zone" d="M128 206 Q142 222 138 242 L156 242 Q154 218 144 202 Z"/>' +
+  '<path class="zone" d="M272 206 Q258 222 262 242 L244 242 Q246 218 256 202 Z"/>' +
+  '<ellipse class="zone" cx="200" cy="244" rx="34" ry="26"/>' +
+  '<path class="detail" d="M138 266 L138 280 M158 264 L158 280 M242 264 L242 280 M262 266 L262 280" fill="none"/>' +
+  '<circle class="zone" cx="146" cy="146" r="10"/><circle class="zone" cx="254" cy="146" r="10"/>' +
+  '<path class="zone" d="M200 216 L200 230 M188 224 Q200 236 212 224 L212 214 Q200 222 188 214 Z"/>' +
+  '<polygon class="zone" points="330,84 335,97 349,97 338,105 342,119 330,111 318,119 322,105 311,97 325,97"/>' +
+  '<circle class="zone" cx="338" cy="196" r="12"/><circle class="zone" cx="58" cy="120" r="11"/>'
+},
+{
+  id:"foguete", name:"Foguete", emoji:"🚀",
+  svg:
+  '<rect class="zone" x="6" y="6" width="388" height="288" rx="18"/>' +
+  '<circle class="zone" cx="66" cy="66" r="34"/>' +
+  '<ellipse class="zone" cx="66" cy="76" rx="58" ry="15" transform="rotate(-16 66 76)"/>' +
+  '<polygon class="zone" points="330,36 338,56 359,56 342,68 348,89 330,76 312,89 318,68 301,56 322,56"/>' +
+  '<polygon class="zone" points="348,150 354,165 370,165 357,175 362,190 348,180 334,190 339,175 326,165 342,165"/>' +
+  '<polygon class="zone" points="52,168 58,183 74,183 61,193 66,208 52,198 38,208 43,193 30,183 46,183"/>' +
+  '<path class="zone" d="M168 196 Q118 224 112 268 Q146 258 172 240 Z"/>' +
+  '<path class="zone" d="M232 196 Q282 224 288 268 Q254 258 228 240 Z"/>' +
+  '<path class="zone" d="M176 238 Q200 300 224 238 Q212 252 200 252 Q188 252 176 238 Z"/>' +
+  '<path class="zone" d="M188 240 Q200 278 212 240 Q200 250 188 240 Z"/>' +
+  '<path class="zone" d="M200 22 Q248 78 246 160 Q244 214 228 240 L172 240 Q156 214 154 160 Q152 78 200 22 Z"/>' +
+  '<path class="zone" d="M200 22 Q226 52 238 92 L162 92 Q174 52 200 22 Z"/>' +
+  '<path class="zone" d="M156 198 L244 198 L236 226 L164 226 Z"/>' +
+  '<circle class="zone" cx="200" cy="138" r="34"/>' +
+  '<circle class="zone" cx="200" cy="138" r="22"/>' +
+  '<circle class="zone" cx="322" cy="252" r="20"/><circle class="zone" cx="84" cy="262" r="15"/>' +
+  '<circle class="zone" cx="200" cy="138" r="12"/>' +
+  '<path class="detail" d="M192 132 Q200 124 208 132" fill="none"/>' +
+  '<circle class="zone" cx="172" cy="172" r="9"/><circle class="zone" cx="228" cy="172" r="9"/>' +
+  '<polygon class="zone" points="200,176 204,186 215,186 206,193 209,204 200,197 191,204 194,193 185,186 196,186"/>' +
+  '<circle class="zone" cx="322" cy="252" r="9"/><circle class="zone" cx="84" cy="262" r="7"/>' +
+  '<circle class="zone" cx="120" cy="96" r="9"/><circle class="zone" cx="286" cy="222" r="10"/>' +
+  '<path class="detail" d="M162 92 L238 92 M164 226 L236 226" fill="none"/>' +
+  '<path class="zone" d="M194 252 Q200 282 206 252 Q200 258 194 252 Z"/>'
+},
+{
+  id:"dinossauro", name:"Dinossauro", emoji:"🦕",
+  svg:
+  '<rect class="zone" x="6" y="6" width="388" height="288" rx="18"/>' +
+  '<circle class="zone" cx="54" cy="52" r="28"/>' +
+  '<ellipse class="zone" cx="316" cy="48" rx="48" ry="21"/><ellipse class="zone" cx="348" cy="62" rx="32" ry="16"/>' +
+  '<path class="zone" d="M6 294 L6 254 Q200 234 394 254 L394 294 Z"/>' +
+  '<path class="zone" d="M96 210 Q34 226 22 268 Q70 262 108 238 Z"/>' +
+  '<rect class="zone" x="132" y="216" width="34" height="58" rx="14"/><rect class="zone" x="232" y="216" width="34" height="58" rx="14"/>' +
+  '<ellipse class="zone" cx="146" cy="276" rx="28" ry="12"/><ellipse class="zone" cx="252" cy="276" rx="28" ry="12"/>' +
+  '<ellipse class="zone" cx="198" cy="198" rx="104" ry="62"/>' +
+  '<path class="zone" d="M258 168 Q286 108 330 92 L352 122 Q318 140 302 190 Z"/>' +
+  '<ellipse class="zone" cx="336" cy="104" rx="42" ry="32"/>' +
+  '<ellipse class="zone" cx="198" cy="222" rx="62" ry="36"/>' +
+  '<polygon class="zone" points="118,150 138,118 152,148"/><polygon class="zone" points="152,140 176,106 190,138"/>' +
+  '<polygon class="zone" points="190,136 214,104 228,136"/><polygon class="zone" points="228,140 252,112 262,146"/>' +
+  '<polygon class="zone" points="88,176 104,150 116,180"/><polygon class="zone" points="262,124 282,100 288,132"/>' +
+  '<circle class="zone" cx="150" cy="186" r="17"/><circle class="zone" cx="216" cy="172" r="14"/><circle class="zone" cx="252" cy="204" r="12"/>' +
+  '<circle class="zone" cx="330" cy="96" r="13"/><circle class="detail-fill" cx="334" cy="99" r="6"/>' +
+  '<circle class="detail-fill" cx="364" cy="108" r="4"/>' +
+  '<path class="detail" d="M336 122 Q354 132 370 120" fill="none"/>' +
+  '<circle class="zone" cx="312" cy="118" r="9"/>' +
+  '<rect class="zone" x="52" y="196" width="14" height="54"/>' +
+  '<circle class="zone" cx="59" cy="172" r="34"/><circle class="zone" cx="38" cy="190" r="20"/><circle class="zone" cx="82" cy="190" r="20"/>' +
+  '<circle class="zone" cx="50" cy="164" r="7"/><circle class="zone" cx="70" cy="182" r="7"/>' +
+  '<ellipse class="zone" cx="356" cy="268" rx="26" ry="14"/><circle class="zone" cx="116" cy="282" r="10"/>' +
+  '<path class="detail" d="M132 276 L132 286 M152 276 L152 286 M238 276 L238 286 M258 276 L258 286" fill="none"/>'
+},
+{
+  id:"comboio", name:"Comboio", emoji:"🚂",
+  svg:
+  '<rect class="zone" x="6" y="6" width="388" height="288" rx="18"/>' +
+  '<circle class="zone" cx="52" cy="50" r="28"/>' +
+  '<ellipse class="zone" cx="330" cy="46" rx="46" ry="20"/><ellipse class="zone" cx="358" cy="60" rx="30" ry="15"/>' +
+  '<path class="zone" d="M6 294 L6 250 Q200 236 394 250 L394 294 Z"/>' +
+  '<circle class="zone" cx="118" cy="44" r="17"/><circle class="zone" cx="146" cy="30" r="13"/><circle class="zone" cx="172" cy="20" r="10"/>' +
+  '<rect class="zone" x="104" y="58" width="28" height="44"/><rect class="zone" x="94" y="48" width="48" height="16" rx="7"/>' +
+  '<rect class="zone" x="66" y="118" width="176" height="72" rx="26"/>' +
+  '<ellipse class="zone" cx="78" cy="154" rx="20" ry="36"/>' +
+  '<circle class="zone" cx="78" cy="154" r="11"/>' +
+  '<path class="zone" d="M150 118 Q154 92 178 92 Q202 92 206 118 Z"/>' +
+  '<rect class="zone" x="242" y="76" width="104" height="114" rx="14"/>' +
+  '<rect class="zone" x="232" y="62" width="124" height="20" rx="10"/>' +
+  '<rect class="zone" x="262" y="94" width="64" height="52" rx="10"/>' +
+  '<path class="detail" d="M294 94 L294 146 M262 120 L326 120" fill="none"/>' +
+  '<rect class="zone" x="52" y="190" width="318" height="20" rx="9"/>' +
+  '<polygon class="zone" points="52,210 14,248 76,248"/>' +
+  '<circle class="zone" cx="112" cy="232" r="27"/><circle class="zone" cx="196" cy="232" r="27"/><circle class="zone" cx="298" cy="226" r="34"/>' +
+  '<circle class="zone" cx="112" cy="232" r="12"/><circle class="zone" cx="196" cy="232" r="12"/><circle class="zone" cx="298" cy="226" r="15"/>' +
+  '<circle class="detail-fill" cx="112" cy="232" r="5"/><circle class="detail-fill" cx="196" cy="232" r="5"/><circle class="detail-fill" cx="298" cy="226" r="6"/>' +
+  '<path class="detail" d="M112 232 L298 226" fill="none"/>' +
+  '<rect class="zone" x="110" y="136" width="110" height="18" rx="9"/>' +
+  '<polygon class="zone" points="166,122 170,132 181,132 172,139 175,150 166,143 157,150 160,139 151,132 162,132"/>' +
+  '<path class="detail" d="M16 262 L384 262 M16 278 L384 278" fill="none"/>' +
+  '<path class="detail" d="M44 256 L44 284 M96 256 L96 284 M148 256 L148 284 M200 256 L200 284 M252 256 L252 284 M304 256 L304 284 M356 256 L356 284" fill="none"/>' +
+  '<circle class="zone" cx="362" cy="120" r="12"/><rect class="zone" x="346" y="196" width="34" height="14" rx="7"/>'
+},
+{
+  id:"aviao", name:"Avião", emoji:"✈️",
+  svg:
+  '<rect class="zone" x="6" y="6" width="388" height="288" rx="18"/>' +
+  '<circle class="zone" cx="54" cy="52" r="29"/>' +
+  '<ellipse class="zone" cx="96" cy="238" rx="56" ry="24"/><ellipse class="zone" cx="140" cy="254" rx="42" ry="19"/>' +
+  '<ellipse class="zone" cx="314" cy="248" rx="58" ry="24"/><ellipse class="zone" cx="356" cy="232" rx="38" ry="18"/>' +
+  '<ellipse class="zone" cx="332" cy="64" rx="44" ry="20"/>' +
+  '<path class="zone" d="M62 96 Q48 58 84 44 L128 96 Z"/>' +
+  '<path class="zone" d="M70 196 Q52 226 76 240 L124 198 Z"/>' +
+  '<path class="zone" d="M44 146 Q44 112 104 104 L286 104 Q362 108 374 140 Q362 176 282 182 L104 182 Q44 178 44 146 Z"/>' +
+  '<path class="zone" d="M44 146 Q44 112 104 104 L126 104 L126 182 L104 182 Q44 178 44 146 Z"/>' +
+  '<path class="zone" d="M308 108 Q356 112 372 138 L318 140 Q306 124 308 108 Z"/>' +
+  '<path class="zone" d="M176 176 L118 252 Q112 264 128 264 L176 264 L226 182 Z"/>' +
+  '<path class="zone" d="M196 108 L156 58 Q152 48 164 48 L198 48 L238 106 Z"/>' +
+  '<ellipse class="zone" cx="160" cy="224" rx="34" ry="17"/><circle class="zone" cx="132" cy="224" r="13"/>' +
+  '<rect class="zone" x="120" y="156" width="226" height="16" rx="8"/>' +
+  '<circle class="zone" cx="152" cy="132" r="12"/><circle class="zone" cx="188" cy="132" r="12"/><circle class="zone" cx="224" cy="132" r="12"/>' +
+  '<circle class="zone" cx="260" cy="132" r="12"/><circle class="zone" cx="152" cy="132" r="5"/><circle class="zone" cx="224" cy="132" r="5"/>' +
+  '<rect class="zone" x="282" y="118" width="24" height="48" rx="11"/>' +
+  '<polygon class="zone" points="86,124 91,136 104,136 94,144 97,157 86,149 75,157 78,144 68,136 81,136"/>' +
+  '<path class="detail" d="M292 84 Q304 72 316 84 Q328 72 340 84 M56 128 Q66 118 76 128" fill="none"/>' +
+  '<polygon class="zone" points="200,262 205,274 218,274 208,282 211,294 200,286 189,294 192,282 182,274 195,274"/>'
+},
+{
+  id:"castelo", name:"Castelo", emoji:"🏰",
+  svg:
+  '<rect class="zone" x="6" y="6" width="388" height="288" rx="18"/>' +
+  '<circle class="zone" cx="52" cy="52" r="28"/>' +
+  '<ellipse class="zone" cx="326" cy="50" rx="46" ry="20"/><ellipse class="zone" cx="354" cy="64" rx="30" ry="15"/>' +
+  '<path class="zone" d="M6 294 L6 252 Q200 234 394 252 L394 294 Z"/>' +
+  '<rect class="zone" x="62" y="118" width="66" height="142"/><rect class="zone" x="272" y="118" width="66" height="142"/>' +
+  '<polygon class="zone" points="48,122 95,52 142,122"/><polygon class="zone" points="258,122 305,52 352,122"/>' +
+  '<rect class="zone" x="128" y="140" width="144" height="120"/>' +
+  '<rect class="zone" x="128" y="118" width="26" height="28"/><rect class="zone" x="168" y="118" width="26" height="28"/>' +
+  '<rect class="zone" x="206" y="118" width="26" height="28"/><rect class="zone" x="246" y="118" width="26" height="28"/>' +
+  '<polygon class="zone" points="95,52 95,24 126,34 95,46"/><polygon class="zone" points="305,52 305,24 336,34 305,46"/>' +
+  '<rect class="zone" x="168" y="196" width="64" height="64" rx="30"/>' +
+  '<path class="detail" d="M200 196 L200 260" fill="none"/>' +
+  '<circle class="detail-fill" cx="188" cy="230" r="5"/><circle class="detail-fill" cx="212" cy="230" r="5"/>' +
+  '<rect class="zone" x="82" y="146" width="26" height="40" rx="13"/><rect class="zone" x="292" y="146" width="26" height="40" rx="13"/>' +
+  '<rect class="zone" x="148" y="160" width="28" height="38" rx="14"/><rect class="zone" x="224" y="160" width="28" height="38" rx="14"/>' +
+  '<path class="detail" d="M95 146 L95 186 M305 146 L305 186 M162 160 L162 198 M238 160 L238 198" fill="none"/>' +
+  '<circle class="zone" cx="200" cy="168" r="16"/><path class="detail" d="M184 168 L216 168 M200 152 L200 184" fill="none"/>' +
+  '<path class="detail" d="M128 214 L168 214 M232 214 L272 214 M62 224 L128 224 M272 224 L338 224" fill="none"/>' +
+  '<polygon class="zone" points="178,294 188,260 212,260 224,294"/>' +
+  '<ellipse class="zone" cx="70" cy="264" rx="34" ry="16"/><ellipse class="zone" cx="332" cy="264" rx="34" ry="16"/>' +
+  '<circle class="zone" cx="56" cy="256" r="9"/><circle class="zone" cx="86" cy="258" r="9"/><circle class="zone" cx="318" cy="258" r="9"/><circle class="zone" cx="348" cy="256" r="9"/>' +
+  '<polygon class="zone" points="200,84 205,96 218,96 208,104 211,117 200,109 189,117 192,104 182,96 195,96"/>'
+},
+{
+  id:"cao", name:"Cão", emoji:"🐶",
+  svg:
+  '<rect class="zone" x="6" y="6" width="388" height="288" rx="18"/>' +
+  '<circle class="zone" cx="54" cy="52" r="28"/>' +
+  '<ellipse class="zone" cx="200" cy="272" rx="156" ry="24"/>' +
+  '<path class="zone" d="M286 206 Q348 188 344 132 Q342 104 318 100 Q334 142 316 172 Q302 194 278 188 Z"/>' +
+  '<rect class="zone" x="138" y="216" width="32" height="52" rx="14"/><rect class="zone" x="232" y="216" width="32" height="52" rx="14"/>' +
+  '<ellipse class="zone" cx="150" cy="270" rx="30" ry="14"/><ellipse class="zone" cx="254" cy="270" rx="30" ry="14"/>' +
+  '<ellipse class="zone" cx="202" cy="206" rx="96" ry="58"/>' +
+  '<ellipse class="zone" cx="238" cy="190" rx="40" ry="30"/>' +
+  '<ellipse class="zone" cx="202" cy="228" rx="52" ry="32"/>' +
+  '<ellipse class="zone" cx="122" cy="112" rx="30" ry="56" transform="rotate(18 122 112)"/>' +
+  '<ellipse class="zone" cx="282" cy="112" rx="30" ry="56" transform="rotate(-18 282 112)"/>' +
+  '<circle class="zone" cx="202" cy="118" r="72"/>' +
+  '<ellipse class="zone" cx="160" cy="96" rx="30" ry="24"/>' +
+  '<ellipse class="zone" cx="202" cy="152" rx="40" ry="30"/>' +
+  '<circle class="zone" cx="168" cy="112" r="15"/><circle class="zone" cx="236" cy="112" r="15"/>' +
+  '<circle class="detail-fill" cx="168" cy="115" r="7"/><circle class="detail-fill" cx="236" cy="115" r="7"/>' +
+  '<ellipse class="zone" cx="202" cy="140" rx="17" ry="12"/>' +
+  '<path class="detail" d="M202 152 Q202 166 186 166 M202 152 Q202 166 218 166" fill="none"/>' +
+  '<path class="zone" d="M188 168 Q202 176 216 168 Q214 192 202 194 Q190 192 188 168 Z"/>' +
+  '<circle class="zone" cx="146" cy="140" r="11"/><circle class="zone" cx="258" cy="140" r="11"/>' +
+  '<path class="zone" d="M150 182 Q202 204 254 182 L254 200 Q202 222 150 200 Z"/>' +
+  '<circle class="zone" cx="202" cy="208" r="14"/><polygon class="zone" points="202,199 205,206 212,206 207,210 208,217 202,213 196,217 197,210 192,206 199,206"/>' +
+  '<path class="detail" d="M136 264 L136 278 M158 262 L158 278 M240 262 L240 278 M262 264 L262 278" fill="none"/>' +
+  '<circle class="zone" cx="66" cy="248" r="26"/><path class="detail" d="M46 232 Q66 248 86 232 M44 254 Q66 268 88 254" fill="none"/>' +
+  '<g><rect class="zone" x="316" y="252" width="44" height="16" rx="8" transform="rotate(-18 338 260)"/>' +
+  '<circle class="zone" cx="314" cy="252" r="11"/><circle class="zone" cx="318" cy="268" r="11"/>' +
+  '<circle class="zone" cx="360" cy="240" r="11"/><circle class="zone" cx="364" cy="256" r="11"/></g>'
+},
+{
+  id:"elefante", name:"Elefante", emoji:"🐘",
+  svg:
+  '<rect class="zone" x="6" y="6" width="388" height="288" rx="18"/>' +
+  '<circle class="zone" cx="52" cy="50" r="28"/>' +
+  '<ellipse class="zone" cx="322" cy="48" rx="46" ry="20"/>' +
+  '<path class="zone" d="M6 294 L6 254 Q200 236 394 254 L394 294 Z"/>' +
+  '<path class="zone" d="M92 176 Q66 210 78 244 L96 240 Q88 210 104 186 Z"/>' +
+  '<rect class="zone" x="126" y="204" width="42" height="66" rx="16"/><rect class="zone" x="222" y="204" width="42" height="66" rx="16"/>' +
+  '<ellipse class="zone" cx="196" cy="178" rx="112" ry="72"/>' +
+  '<path class="zone" d="M128 122 L236 122 L224 196 L140 196 Z"/>' +
+  '<circle class="zone" cx="162" cy="150" r="13"/><circle class="zone" cx="202" cy="150" r="13"/><circle class="zone" cx="182" cy="178" r="12"/>' +
+  '<path class="detail" d="M140 196 L152 210 L164 196 L176 210 L188 196 L200 210 L212 196 L224 210" fill="none"/>' +
+  '<circle class="zone" cx="292" cy="150" r="58"/>' +
+  '<ellipse class="zone" cx="262" cy="152" rx="38" ry="48"/>' +
+  '<ellipse class="zone" cx="262" cy="152" rx="24" ry="34"/>' +
+  '<path class="zone" d="M332 168 Q366 190 358 232 Q352 262 326 262 Q344 238 336 208 Q330 186 316 176 Z"/>' +
+  '<path class="zone" d="M312 196 Q296 224 274 230 Q292 204 296 186 Z"/>' +
+  '<circle class="zone" cx="306" cy="138" r="13"/><circle class="detail-fill" cx="309" cy="141" r="6"/>' +
+  '<circle class="zone" cx="322" cy="164" r="10"/>' +
+  '<path class="detail" d="M344 206 Q354 212 352 222 M338 230 Q348 236 344 246" fill="none"/>' +
+  '<path class="detail" d="M132 258 L132 270 M152 258 L152 270 M228 258 L228 270 M248 258 L248 270" fill="none"/>' +
+  '<ellipse class="zone" cx="146" cy="274" rx="28" ry="11"/><ellipse class="zone" cx="244" cy="274" rx="28" ry="11"/>' +
+  '<path class="detail" d="M36 288 Q42 266 50 288 M66 290 Q72 270 80 290 M330 290 Q336 270 344 290" fill="none"/>' +
+  '<circle class="zone" cx="84" cy="262" r="12"/><circle class="zone" cx="352" cy="266" r="12"/>'
+},
+{
+  id:"bolo", name:"Bolo", emoji:"🎂",
+  svg:
+  '<rect class="zone" x="6" y="6" width="388" height="288" rx="18"/>' +
+  '<circle class="zone" cx="58" cy="74" r="34"/><circle class="zone" cx="342" cy="74" r="34"/>' +
+  '<path class="detail" d="M58 108 Q48 140 62 168 M342 108 Q352 140 338 168" fill="none"/>' +
+  '<polygon class="zone" points="50,106 66,106 58,120"/><polygon class="zone" points="334,106 350,106 342,120"/>' +
+  '<polygon class="zone" points="120,36 124,47 136,47 127,54 130,66 120,58 110,66 113,54 104,47 116,47"/>' +
+  '<polygon class="zone" points="282,30 286,41 298,41 289,48 292,60 282,52 272,60 275,48 266,41 278,41"/>' +
+  '<rect class="zone" x="150" y="66" width="16" height="52" rx="6"/><rect class="zone" x="192" y="52" width="16" height="66" rx="6"/><rect class="zone" x="234" y="66" width="16" height="52" rx="6"/>' +
+  '<path class="detail" d="M150 84 L166 76 M150 100 L166 92 M192 72 L208 64 M192 90 L208 82 M234 84 L250 76 M234 100 L250 92" fill="none"/>' +
+  '<ellipse class="zone" cx="158" cy="52" rx="11" ry="16"/><ellipse class="zone" cx="200" cy="38" rx="11" ry="16"/><ellipse class="zone" cx="242" cy="52" rx="11" ry="16"/>' +
+  '<ellipse class="zone" cx="158" cy="56" rx="5" ry="8"/><ellipse class="zone" cx="200" cy="42" rx="5" ry="8"/><ellipse class="zone" cx="242" cy="56" rx="5" ry="8"/>' +
+  '<rect class="zone" x="128" y="116" width="144" height="46" rx="12"/>' +
+  '<path class="zone" d="M128 128 Q128 112 146 114 Q150 134 166 128 Q172 146 188 130 Q198 148 212 130 Q226 146 234 128 Q250 136 256 120 Q272 114 272 128 L272 138 L128 138 Z"/>' +
+  '<rect class="zone" x="104" y="162" width="192" height="50" rx="12"/>' +
+  '<path class="zone" d="M104 174 Q104 158 124 160 Q130 182 148 174 Q156 194 174 176 Q186 196 200 176 Q214 196 226 176 Q244 194 252 174 Q270 182 276 164 Q296 158 296 174 L296 184 L104 184 Z"/>' +
+  '<rect class="zone" x="80" y="212" width="240" height="48" rx="12"/>' +
+  '<circle class="zone" cx="118" cy="236" r="12"/><circle class="zone" cx="162" cy="236" r="12"/><circle class="zone" cx="206" cy="236" r="12"/><circle class="zone" cx="250" cy="236" r="12"/><circle class="zone" cx="290" cy="236" r="12"/>' +
+  '<circle class="zone" cx="140" cy="148" r="8"/><circle class="zone" cx="200" cy="148" r="8"/><circle class="zone" cx="260" cy="148" r="8"/>' +
+  '<circle class="zone" cx="128" cy="198" r="8"/><circle class="zone" cx="272" cy="198" r="8"/>' +
+  '<ellipse class="zone" cx="200" cy="268" rx="148" ry="18"/><ellipse class="zone" cx="200" cy="266" rx="104" ry="11"/>' +
+  '<rect class="zone" x="36" y="278" width="328" height="16" rx="8"/>'
+},
+{
+  id:"robo", name:"Robô", emoji:"🤖",
+  svg:
+  '<rect class="zone" x="6" y="6" width="388" height="288" rx="18"/>' +
+  '<polygon class="zone" points="54,44 59,57 73,57 62,65 66,79 54,71 42,79 46,65 35,57 49,57"/>' +
+  '<polygon class="zone" points="348,52 353,65 367,65 356,73 360,87 348,79 336,87 340,73 329,65 343,65"/>' +
+  '<circle class="zone" cx="330" cy="150" r="24"/><ellipse class="zone" cx="330" cy="156" rx="42" ry="11" transform="rotate(-14 330 156)"/>' +
+  '<circle class="zone" cx="62" cy="170" r="17"/>' +
+  '<ellipse class="zone" cx="200" cy="280" rx="130" ry="16"/>' +
+  '<path class="detail" d="M200 58 L200 34" fill="none"/>' +
+  '<circle class="zone" cx="200" cy="26" r="15"/><circle class="zone" cx="200" cy="26" r="7"/>' +
+  '<rect class="zone" x="104" y="84" width="26" height="48" rx="10"/><rect class="zone" x="270" y="84" width="26" height="48" rx="10"/>' +
+  '<circle class="zone" cx="117" cy="108" r="8"/><circle class="zone" cx="283" cy="108" r="8"/>' +
+  '<rect class="zone" x="128" y="58" width="144" height="104" rx="26"/>' +
+  '<rect class="zone" x="146" y="76" width="108" height="52" rx="18"/>' +
+  '<circle class="zone" cx="176" cy="102" r="16"/><circle class="zone" cx="224" cy="102" r="16"/>' +
+  '<circle class="detail-fill" cx="176" cy="105" r="7"/><circle class="detail-fill" cx="224" cy="105" r="7"/>' +
+  '<circle class="zone" cx="152" cy="138" r="9"/><circle class="zone" cx="248" cy="138" r="9"/>' +
+  '<rect class="zone" x="172" y="136" width="56" height="18" rx="8"/>' +
+  '<path class="detail" d="M186 136 L186 154 M200 136 L200 154 M214 136 L214 154" fill="none"/>' +
+  '<rect class="zone" x="182" y="162" width="36" height="16"/>' +
+  '<path class="zone" d="M128 196 Q84 206 76 246 L104 254 Q112 226 134 218 Z"/>' +
+  '<path class="zone" d="M272 196 Q316 206 324 246 L296 254 Q288 226 266 218 Z"/>' +
+  '<circle class="zone" cx="88" cy="256" r="19"/><circle class="zone" cx="312" cy="256" r="19"/>' +
+  '<path class="detail" d="M76 246 L70 232 M88 240 L88 224 M100 246 L106 232 M300 246 L294 232 M312 240 L312 224 M324 246 L330 232" fill="none"/>' +
+  '<rect class="zone" x="130" y="178" width="140" height="76" rx="20"/>' +
+  '<rect class="zone" x="150" y="192" width="100" height="46" rx="14"/>' +
+  '<path class="zone" d="M200 228 Q172 210 178 196 Q184 186 200 196 Q216 186 222 196 Q228 210 200 228 Z"/>' +
+  '<circle class="zone" cx="162" cy="204" r="8"/><circle class="zone" cx="238" cy="204" r="8"/>' +
+  '<circle class="zone" cx="146" cy="190" r="6"/><circle class="zone" cx="254" cy="190" r="6"/>' +
+  '<rect class="zone" x="150" y="254" width="34" height="26"/><rect class="zone" x="216" y="254" width="34" height="26"/>' +
+  '<ellipse class="zone" cx="164" cy="284" rx="32" ry="11"/><ellipse class="zone" cx="236" cy="284" rx="32" ry="11"/>'
+},
+{
+  id:"arvore", name:"Árvore", emoji:"🌳",
+  svg:
+  '<rect class="zone" x="6" y="6" width="388" height="288" rx="18"/>' +
+  '<circle class="zone" cx="54" cy="52" r="29"/>' +
+  '<ellipse class="zone" cx="326" cy="50" rx="46" ry="20"/><ellipse class="zone" cx="354" cy="64" rx="30" ry="15"/>' +
+  '<path class="zone" d="M6 294 L6 254 Q200 236 394 254 L394 294 Z"/>' +
+  '<path class="zone" d="M182 294 Q188 224 176 178 L196 160 L210 178 Q206 230 220 294 Z"/>' +
+  '<path class="detail" d="M194 220 Q186 200 168 188 M202 204 Q222 188 244 182 M196 252 Q190 268 194 284" fill="none"/>' +
+  '<ellipse class="zone" cx="198" cy="286" rx="44" ry="12"/>' +
+  '<circle class="zone" cx="200" cy="92" r="62"/><circle class="zone" cx="132" cy="126" r="46"/><circle class="zone" cx="268" cy="126" r="46"/>' +
+  '<circle class="zone" cx="162" cy="66" r="40"/><circle class="zone" cx="240" cy="66" r="40"/>' +
+  '<circle class="zone" cx="200" cy="140" r="44"/>' +
+  '<circle class="zone" cx="150" cy="96" r="13"/><circle class="zone" cx="214" cy="72" r="13"/><circle class="zone" cx="258" cy="118" r="13"/>' +
+  '<circle class="zone" cx="176" cy="136" r="13"/><circle class="zone" cx="228" cy="152" r="12"/><circle class="zone" cx="118" cy="148" r="12"/>' +
+  '<path class="detail" d="M150 83 Q154 74 162 72 M214 59 Q218 50 226 48 M258 105 Q262 96 270 94 M176 123 Q180 114 188 112" fill="none"/>' +
+  '<ellipse class="zone" cx="96" cy="196" rx="30" ry="15"/><ellipse class="zone" cx="88" cy="184" rx="11" ry="14"/><ellipse class="zone" cx="106" cy="184" rx="11" ry="14"/>' +
+  '<path class="detail" d="M70 200 Q96 212 122 200" fill="none"/>' +
+  '<ellipse class="zone" cx="312" cy="150" rx="30" ry="22"/><circle class="zone" cx="338" cy="138" r="16"/>' +
+  '<polygon class="zone" points="350,138 366,144 350,150"/>' +
+  '<path class="zone" d="M292 158 Q268 172 254 166 Q272 146 296 144 Z"/>' +
+  '<circle class="detail-fill" cx="342" cy="136" r="4"/>' +
+  '<path class="detail" d="M254 176 L254 222 M306 176 L306 222" fill="none"/>' +
+  '<rect class="zone" x="240" y="222" width="80" height="15" rx="7"/>' +
+  '<circle class="zone" cx="62" cy="268" r="13"/><circle class="zone" cx="104" cy="282" r="11"/><circle class="zone" cx="342" cy="272" r="13"/>' +
+  '<path class="detail" d="M62 268 L62 288 M342 272 L342 290 M36 290 Q42 270 50 290" fill="none"/>'
+},
+{
+  id:"tartaruga", name:"Tartaruga", emoji:"🐢",
+  svg:
+  '<rect class="zone" x="6" y="6" width="388" height="288" rx="18"/>' +
+  '<circle class="zone" cx="58" cy="54" r="16"/><circle class="zone" cx="96" cy="36" r="11"/><circle class="zone" cx="344" cy="48" r="14"/><circle class="zone" cx="366" cy="96" r="10"/>' +
+  '<ellipse class="zone" cx="200" cy="274" rx="190" ry="28"/>' +
+  '<path class="zone" d="M48 292 Q36 240 54 212 Q66 244 62 292 Z"/>' +
+  '<path class="zone" d="M352 292 Q340 238 360 210 Q372 244 366 292 Z"/>' +
+  '<ellipse class="zone" cx="116" cy="238" rx="42" ry="20" transform="rotate(24 116 238)"/>' +
+  '<ellipse class="zone" cx="272" cy="240" rx="42" ry="20" transform="rotate(-20 272 240)"/>' +
+  '<polygon class="zone" points="84,196 52,214 88,226"/>' +
+  '<ellipse class="zone" cx="196" cy="178" rx="112" ry="76"/>' +
+  '<ellipse class="zone" cx="196" cy="178" rx="86" ry="56"/>' +
+  '<polygon class="zone" points="196,128 232,148 232,196 196,220 160,196 160,148"/>' +
+  '<polygon class="zone" points="196,146 218,160 218,192 196,206 174,192 174,160"/>' +
+  '<circle class="zone" cx="122" cy="152" r="16"/><circle class="zone" cx="270" cy="152" r="16"/>' +
+  '<circle class="zone" cx="128" cy="206" r="15"/><circle class="zone" cx="264" cy="206" r="15"/>' +
+  '<circle class="zone" cx="196" cy="118" r="13"/>' +
+  '<circle class="zone" cx="324" cy="150" r="38"/>' +
+  '<circle class="zone" cx="334" cy="140" r="13"/><circle class="detail-fill" cx="338" cy="143" r="6"/>' +
+  '<path class="detail" d="M326 166 Q342 176 356 164" fill="none"/>' +
+  '<circle class="zone" cx="312" cy="164" r="9"/>' +
+  '<ellipse class="zone" cx="70" cy="116" rx="30" ry="19"/><polygon class="zone" points="96,116 118,102 118,130"/>' +
+  '<circle class="detail-fill" cx="58" cy="112" r="4"/>' +
+  '<polygon class="zone" points="318,252 324,266 339,266 327,275 331,290 318,281 305,290 309,275 297,266 312,266"/>' +
+  '<circle class="zone" cx="96" cy="268" r="11"/><circle class="zone" cx="150" cy="282" r="9"/>'
+}
+];
+
+/* ---------- Cores ---------- */
+var COLORS = [
+  {name:"Vermelho", hex:"#ef4444"},
+  {name:"Laranja", hex:"#f97316"},
+  {name:"Amarelo", hex:"#facc15"},
+  {name:"Verde-claro", hex:"#86efac"},
+  {name:"Verde", hex:"#22c55e"},
+  {name:"Verde-água", hex:"#14b8a6"},
+  {name:"Azul-claro", hex:"#7dd3fc"},
+  {name:"Azul", hex:"#3b82f6"},
+  {name:"Roxo", hex:"#8b5cf6"},
+  {name:"Rosa", hex:"#ec4899"},
+  {name:"Rosa-claro", hex:"#f9a8d4"},
+  {name:"Castanho", hex:"#b45309"},
+  {name:"Dourado", hex:"#eab308"},
+  {name:"Cinzento", hex:"#9ca3af"},
+  {name:"Preto", hex:"#1f2937"},
+  {name:"Borracha (branco)", hex:"#ffffff", eraser:true}
+];
+
+/* ---------- Estado ---------- */
+var current = DRAWINGS[0];
+var selected = COLORS[0];
+var fills = {};   /* id -> array de cores */
+var undoStack = {}; /* id -> array de snapshots */
+DRAWINGS.forEach(function(d){ fills[d.id] = null; undoStack[d.id] = []; });
+
+var paper = document.getElementById("paper");
+var messageEl = document.getElementById("message");
+var audioCtx = null;
+
+function say(text){ messageEl.textContent = text; }
+
+function pop(freq){
+  try{
+    if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if(audioCtx.state === "suspended") audioCtx.resume();
+    var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = "sine"; o.frequency.value = freq || 520;
+    g.gain.setValueAtTime(0.12, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.16);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + 0.17);
+  }catch(e){}
+  if(navigator.vibrate) navigator.vibrate(8);
+}
+
+/* ---------- Botões de desenho ---------- */
+var drawingsEl = document.getElementById("drawings");
+DRAWINGS.forEach(function(d){
+  var b = document.createElement("button");
+  b.type = "button";
+  b.className = "draw-btn" + (d === current ? " active" : "");
+  b.setAttribute("aria-label", "Desenho: " + d.name);
+  b.innerHTML = '<span class="e" aria-hidden="true">' + d.emoji + '</span>' + d.name;
+  b.addEventListener("click", function(){
+    saveFills();
+    current = d;
+    var btns = drawingsEl.querySelectorAll(".draw-btn");
+    btns.forEach(function(x){ x.classList.remove("active"); });
+    b.classList.add("active");
+    render();
+    pop(660);
+    say(d.emoji + " " + d.name + "! Escolhe uma cor e toca para pintar.");
+    paper.scrollIntoView({behavior:"smooth", block:"center"});
+  });
+  drawingsEl.appendChild(b);
+});
+
+/* ---------- Paleta ---------- */
+var paletteEl = document.getElementById("palette");
+var chosenDot = document.getElementById("chosenDot");
+var chosenName = document.getElementById("chosenName");
+COLORS.forEach(function(c){
+  var b = document.createElement("button");
+  b.type = "button";
+  b.className = "swatch" + (c.eraser ? " eraser" : "") + (c === selected ? " active" : "");
+  b.style.background = c.hex;
+  b.setAttribute("aria-label", "Cor: " + c.name);
+  b.title = c.name;
+  if(c.eraser) b.textContent = "🧽";
+  b.addEventListener("click", function(){
+    selected = c;
+    paletteEl.querySelectorAll(".swatch").forEach(function(x){ x.classList.remove("active"); });
+    b.classList.add("active");
+    updateChosen();
+    pop(740);
+  });
+  paletteEl.appendChild(b);
+});
+function updateChosen(){
+  chosenDot.style.background = selected.hex;
+  chosenName.textContent = "Cor escolhida: " + selected.name;
+}
+updateChosen();
+
+/* ---------- Pintar ---------- */
+function zones(){ return paper.querySelectorAll(".zone"); }
+
+function saveFills(){
+  var arr = [];
+  zones().forEach(function(z){ arr.push(z.style.fill || "#ffffff"); });
+  if(arr.length) fills[current.id] = arr;
+}
+function snapshot(){
+  saveFills();
+  undoStack[current.id].push((fills[current.id] || []).slice());
+  if(undoStack[current.id].length > 40) undoStack[current.id].shift();
+}
+function applyFills(arr){
+  zones().forEach(function(z, i){ z.style.fill = (arr && arr[i]) || "#ffffff"; });
+  updateProgress();
+}
+function isWhite(v){
+  return !v || v === "#ffffff" || v === "rgb(255, 255, 255)" || v === "white";
+}
+function updateProgress(){
+  var zs = zones(), done = 0;
+  zs.forEach(function(z){ if(!isWhite(z.style.fill)) done++; });
+  var total = zs.length;
+  var pct = total ? Math.round(done / total * 100) : 0;
+  document.getElementById("progressText").textContent =
+    "Já pintaste " + done + " de " + total + " partes";
+  document.getElementById("progressPct").textContent = pct + "%";
+  document.getElementById("progressBar").style.width = pct + "%";
+  return {done:done, total:total};
+}
+
+function render(){
+  document.getElementById("drawingName").textContent =
+    current.emoji + " " + current.name + " — toca numa parte para a pintar de " + selected.name.toLowerCase() + ".";
+  paper.innerHTML =
+    '<svg viewBox="0 0 400 300" role="img" aria-label="Desenho para colorir: ' + current.name + '">' +
+    current.svg + "</svg>";
+  applyFills(fills[current.id]);
+  zones().forEach(function(z){
+    z.addEventListener("click", function(){
+      if(z.style.fill === selected.hex) return;
+      snapshot();
+      z.style.fill = selected.hex;
+      saveFills();
+      pop(440 + Math.random() * 320);
+      var p = updateProgress();
+      document.getElementById("drawingName").textContent =
+        current.emoji + " " + current.name + " — toca numa parte para a pintar de " + selected.name.toLowerCase() + ".";
+      if(p.done === p.total){
+        say("🎉 Uau! Pintaste o desenho todo! Está lindo!");
+        confetti();
+        pop(880); setTimeout(function(){ pop(1100); }, 160);
+      } else if(selected.eraser){
+        say("🧽 Apagado! Essa parte voltou a ficar branca.");
+      } else {
+        say("🎨 Boa! Ficou " + selected.name.toLowerCase() + ". Continua!");
+      }
+    });
+  });
+}
+
+/* ---------- Ações ---------- */
+document.getElementById("btnRandom").addEventListener("click", function(){
+  snapshot();
+  var zs = Array.prototype.slice.call(zones());
+  var pool = COLORS.filter(function(c){ return !c.eraser; });
+  zs.forEach(function(z, i){
+    setTimeout(function(){
+      z.style.fill = pool[Math.floor(Math.random() * pool.length)].hex;
+      pop(380 + i * 28);
+      if(i === zs.length - 1){
+        saveFills(); updateProgress();
+        say("🎲 Pintado ao acaso! Que cores engraçadas! 😂");
+        confetti();
+      }
+    }, i * 70);
+  });
+});
+
+document.getElementById("btnUndo").addEventListener("click", function(){
+  var stack = undoStack[current.id];
+  if(!stack.length){ say("Nada para desfazer. Pinta alguma coisa primeiro! 🎨"); return; }
+  var prev = stack.pop();
+  fills[current.id] = prev;
+  applyFills(prev);
+  pop(330);
+  say("↩️ Desfeito! Voltou atrás um passo.");
+});
+
+document.getElementById("btnClear").addEventListener("click", function(){
+  snapshot();
+  zones().forEach(function(z){ z.style.fill = "#ffffff"; });
+  saveFills(); updateProgress();
+  pop(300);
+  say("🧹 Tudo limpo! Podes começar outra vez.");
+});
+
+document.getElementById("btnSave").addEventListener("click", function(){
+  try{
+    var svg = paper.querySelector("svg").cloneNode(true);
+    svg.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+    svg.setAttribute("width", "1200");
+    svg.setAttribute("height", "900");
+    var style = document.createElementNS("http://www.w3.org/2000/svg", "style");
+    style.textContent =
+      ".zone{stroke:#33334d;stroke-width:4;stroke-linejoin:round;stroke-linecap:round}" +
+      ".detail{stroke:#33334d;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}" +
+      ".detail-fill{fill:#33334d}";
+    svg.insertBefore(style, svg.firstChild);
+    var xml = new XMLSerializer().serializeToString(svg);
+    var url = URL.createObjectURL(new Blob([xml], {type:"image/svg+xml;charset=utf-8"}));
+    var img = new Image();
+    img.onload = function(){
+      var canvas = document.createElement("canvas");
+      canvas.width = 1200; canvas.height = 900;
+      var ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, 1200, 900);
+      ctx.drawImage(img, 0, 0, 1200, 900);
+      URL.revokeObjectURL(url);
+      var a = document.createElement("a");
+      a.download = "desenho-" + current.id + ".png";
+      a.href = canvas.toDataURL("image/png");
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      say("💾 Imagem guardada! Procura-a nas tuas transferências ou fotografias.");
+      pop(920);
+    };
+    img.onerror = function(){ say("Ups, não consegui guardar. Tira uma fotografia ao ecrã! 📸"); };
+    img.src = url;
+  }catch(e){
+    say("Ups, não consegui guardar. Tira uma fotografia ao ecrã! 📸");
+  }
+});
+
+/* ---------- Confetti de emojis ---------- */
+function confetti(){
+  var box = document.createElement("div");
+  box.className = "burst";
+  var icons = ["🎨","🌈","⭐","🎉","🖍️","💖"];
+  for(var i = 0; i < 26; i++){
+    var s = document.createElement("span");
+    s.textContent = icons[i % icons.length];
+    s.style.left = (Math.random() * 96) + "vw";
+    s.style.top = (-40 - Math.random() * 120) + "px";
+    s.style.animationDelay = (Math.random() * 0.5) + "s";
+    box.appendChild(s);
+  }
+  document.body.appendChild(box);
+  setTimeout(function(){ box.remove(); }, 2600);
+}
+
+render();
+say("👋 Olá! Escolhe uma cor e toca no peixe para pintar!");
+</script>
+</body>
+</html>
